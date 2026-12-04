@@ -173,7 +173,7 @@ File / Directory | Description | Source
 `donations/sinclair_employers.csv` | Employer strings in the Sinclair download with a hand-coded `keep` flag. | Derived
 `donations/ind_donations.csv` | Cleaned individual donations by officers and directors (output of `donations.R`, intermediate). | Derived
 `donations/sinclair_pac.csv`, `nexstar_pac.csv` | FEC disbursement downloads for the Sinclair and Nexstar corporate PACs (Gray had no PAC in the sample period). | FEC
-`donations/boards/*.csv` | Officers and directors of each group by year (name, title, year). | Hand-collected from SEC filings (DEF 14A proxy statements and 10-K reports)
+`donations/boards/*.csv` | Officers and directors of each group by year (name, title, year). `Gray_Officers_and_Directors_2016.csv` holds the 2016 Gray list (taken from the 2015-2016 file, whose 2016 rows are labelled 2015 in `Updated_Gray_Officers_and_Directors_with_2018.csv`). `Sinclair_Officers_and_Board__2017_.csv` lists the people on both the 2016 and 2018 Sinclair lists. | Hand-collected from SEC filings (DEF 14A proxy statements and 10-K reports)
 `dime/dime_recipients_1979_2024.csv` | **Not included (size).** DIME recipients file, used to identify the party of recipient committees. | Bonica, Database on Ideology, Money in Politics, and Elections, https://data.stanford.edu/dime
 
 ## Public data not included
@@ -825,7 +825,7 @@ Variable-level documentation for every dataset in the archive follows, generated
 ### `data/geo/census/census_vars.csv` (259 rows)
 `var`, `definition`
 
-### `data/donations/ind_donations.csv` (414 rows)
+### `data/donations/ind_donations.csv` (409 rows)
 `contributor_first_name`, `contributor_middle_name`, `contributor_last_name`, `committee_id`, `committee_name`, `year`, `contribution_receipt_amount`, `network`
 
 ### `data/donations/sinclair_pac.csv` (128 rows)
