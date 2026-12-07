@@ -1167,24 +1167,34 @@ tab year _merge
 * (optional) quick check
 	tab year cd if atlarge_fix == 1	
 
+**************************************************
 ** Now ready to merge in congruence information ** 
+**************************************************	
+	
+*After replication_package: see do file "08_create_congruence_dataset"
+
+
+* ======================================================== ==============
+	* Make sure the crosswalk has one row per geography AND cycle.
+	* Merge key: fips cd statefips redistricting_cycle
+	assert inrange(year,2010,2020)
+	gen int redistricting_cycle=cond(year>2012,2012,2002)
+	merge m:1 fips cd statefips redistricting_cycle using "data/CCES/working/final_with_counties_new.dta"
+	
+* ======================================================== ==============
+	
+*	   Result                      Number of obs
+*    -----------------------------------------
+*    Not matched                        47,060
+*        from master                     2,678  (_merge==1)
+*        from using                     44,382  (_merge==2)
+
+*    Matched                           436,057  (_merge==3)
+*    -----------------------------------------
 	
 	
-*see do file "11_8_251017_create_congruence_dataset"
-	merge m:1 fips cd statefips using "data/CCES/working/final_with_counties_new.dta"
-	
-	
-//	    Result                      Number of obs
-//    -----------------------------------------
-//    Not matched                        19,089
-//        from master                     2,548  (_merge==1)
-//        from using                     16,541  (_merge==2)
-//
-//    Matched                           436,187  (_merge==3)
-//    -----------------------------------------
-	
-	* Note1: go to do file "inspection_congruence_merge" for a details inspection on which observations do we have in _m==1 above.
-	* In short: the overwhelming majority are counties from Alaska and DC which are not present in  final_with_counties_new. We are left with 209 instances for which we fail to build a mapping, cd_county_dma. Small number of residual mismatches likely driven by a combination of CCES geocoding noise and differences between congressional and DMA boundaries over time.	
+***	* Note1: go to do file "inspection_congruence_merge" for a details inspection on which observations do we have in _m==1 above.
+***	* In short: the overwhelming majority are counties from Alaska and DC which are not present in  final_with_counties_new. We are left with 209 instances for which we fail to build a mapping, cd_county_dma. Small number of residual mismatches likely driven by a combination of CCES geocoding noise and differences between congressional and DMA boundaries over time.	
 	
 	* Note2. This below would be the output of the merge if we do not run from line 1147 to 119 above (do not fix districts at large)	
 	
@@ -1206,7 +1216,10 @@ tab year _merge
 // ** Gen dummies for percentiles congruence**
 
 	egen cdID=group(cd)
-	egen tag=tag(cdID)
+	* ============================================================
+	* I use one observation per CD-DMA pair to calculate the cutoffs: one representative per CD-DMA pair for cutoffs.
+	egen tag=tag(cd dmacode)
+	* ============================================================
 
 	su share_of_dma if tag==1, d
 	g above_median = (share_of_dma>=`r(p50)') 
@@ -1262,7 +1275,12 @@ tab year _merge
 
 * Create redistricting cycle
 	gen redistricting=0
-	replace redistricting=1 if year>2011	
+	* ==================== ========================================
+	* I keep the original CD codes and put 2012 in the old-map FE group.
+	* keep 2012 in the old-map CD fixed-effect group.
+	replace redistricting=1 if year>2012	
+	* ==================== ========================================
+	
 	
 	
 save data/CCES/CCES_final.dta, replace

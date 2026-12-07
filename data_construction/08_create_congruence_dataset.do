@@ -11,7 +11,17 @@ use "data/CCES/cd_dma/cd2dma.dta", clear
 	replace statefp = "0"+statefp if length(statefp)==1
 	replace cong_district=statefp+cong_district
 	tostring dma, replace
-	collapse share_of_dma, by (statefp dma cong_district)
+	* ============================================================
+	* Average within decennial groups.
+	* These labels follow post-census election cycles; observations begin in 1996.
+	* Note: They do not enumerate every possible within-decade boundary revision.
+	* source: https://www.census.gov/programs-surveys/geography/guidance/geo-areas/congressional-dist.html
+	gen int redistricting_cycle=1992 if inrange(year,1992,2000)
+	replace redistricting_cycle=2002 if inrange(year,2002,2010)
+	replace redistricting_cycle=2012 if inrange(year,2012,2020)
+	assert !missing(redistricting_cycle)
+	collapse share_of_dma, by(statefp dma cong_district redistricting_cycle)
+	* ============================================================
 	preserve
 	import delimited "data/CCES/cd_dma/DMA-zip.csv",  clear
 	bys fips dmacode dmaname: gen dup=_n
